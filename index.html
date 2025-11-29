@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PC Build Playbook – 7800X3D + RTX 5080</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-page: #0B0F19;
+      --bg-panel: #1E293B;
+      --border-subtle: rgba(148, 163, 184, 0.25);
+      --text-primary: #E5E7EB;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+    }
+    a { color: inherit; text-decoration: none; }
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 380px;
+      max-width: 100%;
+      padding: 1.75rem 1.75rem 2rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-right: 1px solid var(--border-subtle);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      align-self: flex-start;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar h1 {
+      font-size: 1.25rem;
+      margin: 0 0 0.25rem;
+    }
+    .sidebar p {
+      margin: 0 0 1.5rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    .nav-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+    .nav-primary, .nav-secondary {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.5rem;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 0.5rem 0.7rem;
+      border-radius: 0.75rem;
+      color: var(--text-secondary);
+      border-left: 2px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      font-size: 0.92rem;
+      margin-bottom: 0.2rem;
+    }
+    .nav-link span.icon {
+      width: 1.25rem;
+      display: inline-flex;
+      justify-content: center;
+      margin-right: 0.45rem;
+      opacity: 0.7;
+    }
+    .nav-link:hover {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-primary);
+    }
+    .nav-link.active {
+      background: rgba(148, 163, 184, 0.16);
+      border-left-color: var(--accent);
+      color: var(--text-primary);
+    }
+    .nav-footer {
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(18px);
+    }
+    .breadcrumbs {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .breadcrumbs span {
+      color: var(--text-secondary);
+    }
+    .topbar-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    .content {
+      padding: 1.5rem 2rem 3rem;
+      overflow-y: auto;
+    }
+    section.doc-section {
+      scroll-margin-top: 80px;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--bg-panel);
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.4rem;
+    }
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 0.6rem;
+      font-size: 1.05rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent-soft);
+      background: rgba(15,23,42,0.9);
+      color: var(--accent);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.5rem;
+    }
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    ul { margin-top: 0.4rem; padding-left: 1.1rem; }
+    li { margin-bottom: 0.25rem; }
+    code {
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.9rem;
+      background: #020617;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.25rem;
+    }
+    @media (max-width: 800px) {
+      .app { flex-direction: column; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .main .topbar {
+        padding-inline: 1.25rem;
+      }
+      .content {
+        padding-inline: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <h1>PC Build Playbook</h1>
+    <p>Docs for your Ryzen 7 7800X3D + RTX 5080 build.</p>
+
+    <div>
+      <div class="nav-section-title">Primary</div>
+      <ul class="nav-primary">
+        <li><a class="nav-link active" href="#overview"><span class="icon">🏠</span>Overview</a></li>
+        <li><a class="nav-link" href="#bios"><span class="icon">🧬</span>BIOS / EXPO / PBO</a></li>
+        <li><a class="nav-link" href="#icue"><span class="icon">💧</span>iCUE LINK & Cooling</a></li>
+        <li><a class="nav-link" href="#windows"><span class="icon">💻</span>Windows & FPS Tuning</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="nav-section-title">Build Details</div>
+      <ul class="nav-secondary">
+        <li><a class="nav-link" href="#rgb"><span class="icon">🎨</span>RGB Layout</a></li>
+        <li><a class="nav-link" href="#cables"><span class="icon">🧵</span>Cable Management</a></li>
+        <li><a class="nav-link" href="#stress"><span class="icon">🧪</span>Stress Testing</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-footer">
+      Build: <strong>7800X3D · RTX 5080 · North XL</strong>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <div class="breadcrumbs">Build Docs <span id="crumb-label">› Overview</span></div>
+        <div class="topbar-title" id="crumb-subtitle">High-level summary & quick links.</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- OVERVIEW -->
+      <section id="overview" class="doc-section">
+        <div class="card">
+          <div class="pill">Overview</div>
+          <h2>Your Build at a Glance</h2>
+          <ul>
+            <li><strong>CPU:</strong> AMD Ryzen 7 7800X3D</li>
+            <li><strong>Cooler:</strong> Corsair iCUE LINK TITAN 360 RX</li>
+            <li><strong>Motherboard:</strong> ASUS TUF GAMING X870E-PLUS WIFI7</li>
+            <li><strong>GPU:</strong> ASUS TUF GAMING OC RTX 5080 16 GB</li>
+            <li><strong>RAM:</strong> 32 GB DDR5-6000 CL30 (T-Create Expert)</li>
+            <li><strong>Storage:</strong> Crucial P510 2 TB PCIe 5.0 + 1 TB 970 EVO</li>
+            <li><strong>Case:</strong> Fractal Design North XL</li>
+            <li><strong>PSU:</strong> Corsair RM1000e (2025), 1000 W, ATX 3.1</li>
+          </ul>
+          <p>This page captures “known good” settings for BIOS, cooling, layout, OS tuning and validation.</p>
+        </div>
+
+        <div class="card">
+          <div class="pill">Guide Map</div>
+          <h2>Where to Go Next</h2>
+          <div class="grid grid-2">
+            <div>
+              <h3>Core Setup</h3>
+              <ul>
+                <li><a href="#bios">BIOS Setup (EXPO, fan curves, PBO)</a></li>
+                <li><a href="#icue">iCUE LINK cooling & profiles</a></li>
+                <li><a href="#windows">Windows optimization for max FPS</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3>Build Polish</h3>
+              <ul>
+                <li><a href="#rgb">RGB layout & color strategy</a></li>
+                <li><a href="#cables">Cable routing & cleanliness</a></li>
+                <li><a href="#stress">Stress testing checklist</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="pill">Targets</div>
+          <h2>Thermals & Performance Goals</h2>
+          <ul>
+            <li>CPU temps: <strong>50–60 °C</strong> in games, &lt; 80 °C under synthetic load.</li>
+            <li>GPU temps: <strong>60–75 °C</strong> during long 4K gaming sessions.</li>
+            <li>System: near-silent at idle; moderate under heavy GPU load.</li>
+            <li>4K gaming: high FPS with DLSS / frame generation in modern titles.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- BIOS -->
+      <section id="bios" class="doc-section">
+        <div class="card">
+          <div class="pill">BIOS</div>
+          <h2>Access & Version</h2>
+          <ul>
+            <li>Press <strong>Del</strong> (or <strong>F2</strong>) at boot to enter BIOS.</li>
+            <li>Press <strong>F7</strong> for <strong>Advanced Mode</strong>.</li>
+            <li>On <strong>Main</strong> tab note BIOS version. Only update if needed and you have stable power (UPS ideal).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Memory</div>
+          <h2>Enable EXPO for DDR5-6000 CL30</h2>
+          <ol>
+            <li>Go to <code>Ai Tweaker</code>.</li>
+            <li>Set <code>Ai Overclock Tuner</code> → <strong>EXPO I</strong> (try EXPO II only if I is unstable).</li>
+            <li>Confirm:
+              <ul>
+                <li>DRAM Frequency ≈ <strong>DDR5-6000</strong></li>
+                <li>Timings ≈ <strong>30-38-38-xx</strong>.</li>
+              </ul>
+            </li>
+            <li>Press <strong>F10</strong> to save and reboot. In Windows, verify with CPU-Z (Memory tab, DRAM Frequency ~3000 MHz).</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="pill">Cooling</div>
+          <h2>Fan Curves (Motherboard Fans)</h2>
+          <p>Let iCUE handle AIO fans; configure motherboard chassis fans with Q-Fan:</p>
+          <ol>
+            <li>Go to <code>Monitor → Q-Fan Configuration</code>.</li>
+            <li>For each <code>CHA_FAN</code>:
+              <ul>
+                <li>Control mode: <strong>PWM</strong> (if 4-pin).</li>
+                <li>Profile: <strong>Manual</strong>.</li>
+                <li>Temperature source: <strong>CPU</strong>.</li>
+                <li>Curve:
+                  <ul>
+                    <li>30 °C → 20%</li>
+                    <li>50 °C → 40%</li>
+                    <li>65 °C → 65%</li>
+                    <li>80 °C → 90%</li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="pill">PBO</div>
+          <h2>Precision Boost Overdrive (Safe Setup)</h2>
+          <ol>
+            <li>Go to <code>Advanced → AMD Overclocking</code> (accept warning).</li>
+            <li>Open <code>Precision Boost Overdrive</code>:
+              <ul>
+                <li><strong>PBO</strong> → <strong>Advanced</strong></li>
+                <li><strong>PBO Limits</strong> → <strong>Motherboard</strong></li>
+                <li><strong>Curve Optimizer</strong> → <strong>Disabled</strong> initially.</li>
+              </ul>
+            </li>
+          </ol>
+          <p>Later, after full stability testing, you can experiment with a small negative curve (e.g. all cores −5) for lower temps and slightly higher boost.</p>
+        </div>
+
+        <div class="card">
+          <div class="pill">PCIe</div>
+          <h2>Resizable BAR & Boot</h2>
+          <ul>
+            <li>Under <code>Advanced → PCI Subsystem</code>:
+              <ul>
+                <li><strong>Above 4G Decoding</strong> → Enabled</li>
+                <li><strong>Resizable BAR</strong> → Enabled</li>
+              </ul>
+            </li>
+            <li>Under <code>Boot</code>, set the Crucial P510 2 TB as first boot device after Windows install.</li>
+            <li>Press <strong>F10</strong> to save and reboot.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ICUE -->
+      <section id="icue" class="doc-section">
+        <div class="card">
+          <div class="pill">Hardware</div>
+          <h2>Physical Layout – TITAN 360 RX</h2>
+          <ul>
+            <li>Mount the radiator at the top of the North XL as <strong>exhaust</strong> (ideal for GPU temps).</li>
+            <li>Daisy-chain the three QX RGB fans with iCUE LINK connectors.</li>
+            <li>Connect pump/block to the iCUE LINK hub, then hub to:
+              <ul>
+                <li><strong>SATA power</strong> from RM1000e</li>
+                <li><strong>USB 2.0</strong> header on motherboard</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Software</div>
+          <h2>iCUE Detection & Firmware</h2>
+          <ol>
+            <li>Install latest <strong>Corsair iCUE</strong>.</li>
+            <li>Open iCUE → confirm <strong>iCUE LINK Hub</strong> and <strong>TITAN 360 RX</strong> appear.</li>
+            <li>Apply any firmware updates for hub, pump, and fans.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="pill">Profiles</div>
+          <h2>Cooling Profiles</h2>
+          <div class="grid grid-2">
+            <div>
+              <h3>Silent (desktop)</h3>
+              <ul>
+                <li>Sensor: CPU temp or coolant temp.</li>
+                <li>Pump: 40–50%.</li>
+                <li>Fans:
+                  <ul>
+                    <li>&lt; 40 °C → 20–25%</li>
+                    <li>50 °C → 40%</li>
+                    <li>60 °C → 60%</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Balanced (gaming default)</h3>
+              <ul>
+                <li>Pump: 60–70%.</li>
+                <li>Fans:
+                  <ul>
+                    <li>&lt; 40 °C → 25–30%</li>
+                    <li>55 °C → 55%</li>
+                    <li>65 °C → 75%</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <h3>Performance (stress / hot days)</h3>
+          <ul>
+            <li>Pump: 80–100%.</li>
+            <li>Fans:
+              <ul>
+                <li>&lt; 40 °C → 40%</li>
+                <li>60 °C → 75%</li>
+                <li>70 °C → 100%</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Lighting</div>
+          <h2>RGB Integration</h2>
+          <ul>
+            <li>Let iCUE control:
+              <ul>
+                <li>AIO pump LEDs</li>
+                <li>Radiator fans</li>
+              </ul>
+            </li>
+            <li>Use Armoury Crate only for motherboard/GPU lighting (or set to simple static colors).</li>
+            <li>Stick to:
+              <ul>
+                <li>Slow gradients / static colors</li>
+                <li>Global brightness 40–60%</li>
+                <li>Optional temperature-based color on pump ring only</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- RGB -->
+      <section id="rgb" class="doc-section">
+        <div class="card">
+          <div class="pill">Zones</div>
+          <h2>Lighting Zones & Ownership</h2>
+          <ul>
+            <li><strong>iCUE:</strong> TITAN pump + fans (main visual focus).</li>
+            <li><strong>Armoury Crate:</strong> ASUS motherboard & TUF 5080 accents.</li>
+            <li>Avoid overlapping control of the same LEDs between apps.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Schemes</div>
+          <h2>Color Schemes</h2>
+          <div class="grid grid-2">
+            <div>
+              <h3>“TUF Forest”</h3>
+              <ul>
+                <li>Primary: teal / cyan.</li>
+                <li>Secondary: warm white / amber to echo the North XL’s wood front.</li>
+                <li>Apply:
+                  <ul>
+                    <li>Pump: teal ring.</li>
+                    <li>Fans: teal ↔ white slow gradient.</li>
+                    <li>Board/GPU: static warm white.</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>“Stealth Amber”</h3>
+              <ul>
+                <li>Primary: soft amber.</li>
+                <li>Secondary: dim white.</li>
+                <li>Apply:
+                  <ul>
+                    <li>Pump: static amber.</li>
+                    <li>Fans: gentle white→amber breathing.</li>
+                    <li>Board/GPU: low-brightness amber.</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="pill">Status Mode</div>
+          <h2>Temperature Accent</h2>
+          <p>For the pump only:</p>
+          <ul>
+            <li>&lt; 50 °C → blue</li>
+            <li>50–65 °C → cyan/green</li>
+            <li>&gt; 65 °C → amber/red</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Brightness</div>
+          <h2>Brightness & Animation</h2>
+          <ul>
+            <li>Global brightness ~40–60% for daily use.</li>
+            <li>Avoid aggressive rainbow / strobe effects.</li>
+            <li>Create a “Night” profile with minimal or no lighting.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CABLES -->
+      <section id="cables" class="doc-section">
+        <div class="card">
+          <div class="pill">Strategy</div>
+          <h2>Overall Plan</h2>
+          <ul>
+            <li>Use the rear chamber + PSU shroud to hide bulk.</li>
+            <li>Keep front chamber clear, especially in front of GPU and front intake path.</li>
+            <li>Group by function: power, fans/RGB, front I/O.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">PSU</div>
+          <h2>Power Cables</h2>
+          <ul>
+            <li>Mount RM1000e fan-down to the bottom dust filter.</li>
+            <li>Connect only:
+              <ul>
+                <li>24-pin ATX</li>
+                <li>EPS for CPU</li>
+                <li>12V-2×6 PCIe for RTX 5080</li>
+                <li>SATA for iCUE hub / drives</li>
+              </ul>
+            </li>
+            <li>Route immediately into rear chamber through nearest grommets.</li>
+            <li>Store unused modular cables outside the case.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">GPU</div>
+          <h2>RTX 5080 Power</h2>
+          <ul>
+            <li>Use the native <strong>12V-2×6</strong> cable (no adapters).</li>
+            <li>Run it behind the motherboard tray, then emerge from a grommet near the GPU.</li>
+            <li>Keep visible length short and straight; use cable combs if you like.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">AIO</div>
+          <h2>AIO Tubes & LINK Cables</h2>
+          <ul>
+            <li>Orient tubes so they run cleanly past RAM, not across the GPU backplate.</li>
+            <li>Daisy-chain QX fans on the radiator; route the single cable along the top to the back chamber.</li>
+            <li>Mount iCUE LINK hub behind the motherboard tray or on PSU shroud; feed SATA + USB there.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Rear</div>
+          <h2>Backside Cleanup</h2>
+          <ul>
+            <li>Use North XL’s Velcro straps on the main cable channel.</li>
+            <li>Zip-tie smaller bundles to nearby tie points.</li>
+            <li>Leave a bit of slack so the side panel closes easily.</li>
+          </ul>
+          <p>If the rear panel closes without force and nothing blocks fans in front, cable management is done.</p>
+        </div>
+      </section>
+
+      <!-- WINDOWS -->
+      <section id="windows" class="doc-section">
+        <div class="card">
+          <div class="pill">Drivers</div>
+          <h2>Drivers & Updates</h2>
+          <ul>
+            <li>Install latest <strong>AMD chipset drivers</strong> (AM5).</li>
+            <li>Install latest <strong>NVIDIA Game Ready</strong> driver for RTX 5080.</li>
+            <li>From ASUS support, install:
+              <ul>
+                <li>LAN / Wi-Fi / Bluetooth</li>
+                <li>Audio</li>
+              </ul>
+            </li>
+            <li>Run Windows Update until fully up to date.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Power</div>
+          <h2>Power Plan & Game Mode</h2>
+          <ul>
+            <li><code>Settings → System → Power</code> → select <strong>AMD Ryzen Balanced</strong> (or Balanced).</li>
+            <li><code>Settings → Gaming → Game Mode</code> → turn <strong>On</strong>.</li>
+            <li><code>System → Display → Graphics</code>:
+              <ul>
+                <li>Enable <strong>Hardware-accelerated GPU scheduling</strong> if stable.</li>
+                <li>For key games, set Graphics preference → <strong>High performance</strong> (choose RTX 5080).</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Background</div>
+          <h2>Startup & Background Apps</h2>
+          <ul>
+            <li>Task Manager → <strong>Startup apps</strong> → disable non-essential items.</li>
+            <li>Uninstall bloat / unused OEM apps in <code>Settings → Apps</code>.</li>
+            <li>Keep:
+              <ul>
+                <li>NVIDIA control panel / GeForce Experience (optional)</li>
+                <li>Corsair iCUE</li>
+                <li>Armoury Crate (only if you use its features)</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">GPU</div>
+          <h2>NVIDIA Global Settings</h2>
+          <ul>
+            <li>Open <strong>NVIDIA Control Panel</strong> → <strong>Manage 3D settings</strong>.</li>
+            <li>Global:
+              <ul>
+                <li><strong>Power management mode</strong>: Normal (set per-game to Prefer maximum performance when needed).</li>
+                <li><strong>Low Latency Mode</strong>: Off (use Reflex in games that support it).</li>
+                <li><strong>Texture filtering – Quality</strong>: Quality or High performance.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Storage</div>
+          <h2>Game Placement</h2>
+          <ul>
+            <li>Install Windows + main games on <strong>Crucial P510 2 TB (PCIe 5.0)</strong>.</li>
+            <li>Use 970 EVO 1 TB for secondary titles and captures.</li>
+            <li>Leave Windows pagefile on system drive, size managed automatically.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">In-Game</div>
+          <h2>Per-Game Graphics Tips</h2>
+          <ul>
+            <li>Use <strong>DLSS / FG</strong> at 4K where available for big FPS gains.</li>
+            <li>Enable <strong>NVIDIA Reflex</strong> in supported games.</li>
+            <li>Prefer exclusive fullscreen when it benchmarks better than borderless.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- STRESS -->
+      <section id="stress" class="doc-section">
+        <div class="card">
+          <div class="pill">Tools</div>
+          <h2>Install Before Testing</h2>
+          <ul>
+            <li><strong>HWInfo64</strong> – sensors only.</li>
+            <li><strong>Cinebench R23/R24</strong> – CPU load.</li>
+            <li><strong>OCCT</strong> or <strong>Prime95</strong> – heavier CPU/memory stress (optional).</li>
+            <li><strong>MemTest64</strong> – RAM test.</li>
+            <li><strong>3DMark Time Spy / Speed Way</strong> – GPU + combined load.</li>
+            <li>At least one heavy game (Cyberpunk / CoD / etc.).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Phase 1</div>
+          <h2>Idle Check</h2>
+          <ul>
+            <li>Boot Windows with drivers installed.</li>
+            <li>Open HWInfo64 (sensors-only):
+              <ul>
+                <li>CPU idle: ~28–40 °C</li>
+                <li>GPU idle: ~30–40 °C</li>
+                <li>Fans & pump show normal RPM.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Phase 2</div>
+          <h2>CPU Load</h2>
+          <ul>
+            <li>Run Cinebench multicore for 10–15 minutes.</li>
+            <li>Expect CPU temps ~60–70 °C; no throttling or crashes.</li>
+            <li>Optionally run OCCT CPU test 30–60 minutes for deeper validation.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Phase 3</div>
+          <h2>Memory EXPO Test</h2>
+          <ul>
+            <li>With EXPO (DDR5-6000) enabled, run MemTest64 30–60 minutes.</li>
+            <li>Goal: <strong>0 errors</strong>, no instability.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Phase 4</div>
+          <h2>GPU / Combined Load</h2>
+          <ul>
+            <li>Run 3DMark Time Spy / Speed Way once and note score & temps.</li>
+            <li>Loop stress test for 30+ minutes.</li>
+            <li>GPU temps in the 70–80 °C range are normal for heavy RT loads.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Phase 5</div>
+          <h2>Real Game Session</h2>
+          <ul>
+            <li>Play a demanding game for 1–2 hours at your real settings.</li>
+            <li>Monitor:
+              <ul>
+                <li>CPU: ~50–60 °C</li>
+                <li>GPU: ~60–75 °C</li>
+                <li>No crashes, black screens, or major stutters.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill">Pass Criteria</div>
+          <h2>When the Build Is “Done”</h2>
+          <ul>
+            <li>No BSODs, reboots, or app crashes across all phases.</li>
+            <li>No thermal throttling flags in HWInfo64.</li>
+            <li>Max temps roughly:
+              <ul>
+                <li>CPU &lt; 80 °C in stress tests</li>
+                <li>GPU &lt; 80–82 °C</li>
+              </ul>
+            </li>
+            <li>Noise acceptable on the Balanced cooling profile.</li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  // Simple scrollspy / hash-sync
+  const sections = document.querySelectorAll("section.doc-section");
+  const navLinks = document.querySelectorAll(".nav-link");
+  const crumbLabel = document.getElementById("crumb-label");
+  const crumbSubtitle = document.getElementById("crumb-subtitle");
+
+  const subtitles = {
+    "#overview": "High-level summary & quick links.",
+    "#bios": "Safe, high-performance configuration for ASUS X870E + 7800X3D.",
+    "#icue": "Configure TITAN 360 RX for silent idle and cool gaming.",
+    "#windows": "Driver, OS, and GPU settings for max 4K performance.",
+    "#rgb": "Cohesive lighting that matches the North XL aesthetic.",
+    "#cables": "Clean internals, strong airflow, easy upgrades.",
+    "#stress": "Verify stability, thermals, and noise before daily use."
+  };
+
+  function setActiveByHash(hash) {
+    if (!hash) hash = "#overview";
+    navLinks.forEach(link => {
+      link.classList.toggle("active", link.getAttribute("href") === hash);
+    });
+    const labelMap = {
+      "#overview": "› Overview",
+      "#bios": "› BIOS / EXPO / PBO",
+      "#icue": "› iCUE LINK & Cooling",
+      "#windows": "› Windows & FPS",
+      "#rgb": "› RGB Layout",
+      "#cables": "› Cable Management",
+      "#stress": "› Stress Testing"
+    };
+    crumbLabel.textContent = labelMap[hash] || "› Overview";
+    crumbSubtitle.textContent = subtitles[hash] || subtitles["#overview"];
+  }
+
+  // Handle hash change (clicks)
+  window.addEventListener("hashchange", () => setActiveByHash(location.hash));
+  // Initial on load
+  setActiveByHash(location.hash);
+
+  // Scrollspy via IntersectionObserver
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = "#" + entry.target.id;
+          history.replaceState(null, "", id);
+          setActiveByHash(id);
+        }
+      });
+    },
+    { rootMargin: "-55% 0px -40% 0px", threshold: 0 }
+  );
+  sections.forEach(sec => observer.observe(sec));
+</script>
+</body>
+</html>
